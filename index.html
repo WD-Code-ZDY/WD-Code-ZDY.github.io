@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WD-Code-ZDY</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.35) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(240, 147, 251, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(120, 219, 255, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            background: rgba(15, 12, 41, 0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.8rem 2rem;
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links { display: flex; gap: 0.5rem; align-items: center; }
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 0.5rem 0.9rem;
+            border-radius: 10px;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .admin-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.45rem 0.65rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-left: 0.5rem;
+        }
+        .admin-btn:hover {
+            background: rgba(102, 126, 234, 0.25);
+            border-color: rgba(102, 126, 234, 0.4);
+            color: #fff;
+        }
+        main {
+            position: relative;
+            z-index: 1;
+            padding-top: 85px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: 2rem;
+            padding-right: 2rem;
+            padding-bottom: 3rem;
+        }
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .hero { text-align: center; padding: 3rem 0 2rem; }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #f093fb 80%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 40px rgba(102, 126, 234, 0.4));
+        }
+        .hero p {
+            font-size: 1.15rem;
+            color: rgba(255, 255, 255, 0.65);
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.9;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin: 2.5rem 0;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 1.8rem;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        .card:hover {
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+            border-color: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.09);
+        }
+        .card-icon { font-size: 2.8rem; margin-bottom: 1rem; }
+        .card h3 { font-size: 1.3rem; margin-bottom: 0.7rem; color: #fff; }
+        .card p { color: rgba(255, 255, 255, 0.55); line-height: 1.7; font-size: 0.95rem; }
+        .section-title {
+            font-size: 1.5rem;
+            margin: 2.5rem 0 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .updates-list { display: flex; flex-direction: column; gap: 0.8rem; }
+        .update-item {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            transition: all 0.3s ease;
+        }
+        .update-item:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .update-emoji { font-size: 1.4rem; flex-shrink: 0; }
+        .update-content { flex: 1; }
+        .update-text { color: #fff; margin-bottom: 0.4rem; line-height: 1.6; font-size: 0.98rem; }
+        .update-date { color: rgba(255, 255, 255, 0.35); font-size: 0.85rem; }
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1.1rem;
+        }
+        .empty-state .emoji { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+        .downloads-grid, .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.2rem;
+        }
+        .download-card, .portfolio-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .download-card:hover, .portfolio-card:hover {
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .download-card h3, .portfolio-card h3 { font-size: 1.25rem; margin-bottom: 0.7rem; color: #fff; }
+        .download-card p, .portfolio-card p { color: rgba(255, 255, 255, 0.55); line-height: 1.6; margin-bottom: 1rem; font-size: 0.95rem; }
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 0.65rem 1.3rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .download-btn:hover { box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
+        .portfolio-card { cursor: pointer; }
+        .portfolio-cover {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            border-radius: 14px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+        }
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .about-content {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .about-content p { font-size: 1.1rem; line-height: 2; color: rgba(255, 255, 255, 0.75); }
+        .skills { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.5rem 0; }
+        .skill-tag {
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 0.7rem 1.3rem;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.3s ease;
+        }
+        .skill-tag:hover { background: rgba(102, 126, 234, 0.25); }
+        .contact-list { display: flex; flex-direction: column; gap: 0.8rem; }
+        .contact-item {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .contact-item:hover { background: rgba(255, 255, 255, 0.09); }
+        .contact-item .icon { font-size: 1.4rem; }
+
+        /* 后台登录 - 居中 */
+        .login-wrap {
+            min-height: calc(100vh - 85px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-login {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+        }
+        .admin-login h2 { margin-bottom: 1.5rem; font-size: 1.6rem; }
+        .admin-login input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .admin-login input::placeholder { color: rgba(255, 255, 255, 0.5); }
+        .admin-login input:focus { border-color: #667eea; background: rgba(255, 255, 255, 0.2); }
+        .admin-login button {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+        .admin-login button:hover { box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+        .error-msg {
+            color: #f87171;
+            font-size: 0.9rem;
+            text-align: left;
+            margin-top: 0.6rem;
+            padding-left: 0.3rem;
+            display: none;
+        }
+        .error-msg.show { display: block; }
+        .back-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+        /* 后台面板 - 浅色磨砂玻璃 */
+        .admin-panel h2 { font-size: 1.8rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.6rem; }
+        .admin-tabs { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .admin-tab {
+            padding: 0.7rem 1.2rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        .admin-tab:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+        .admin-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+        .admin-form, .admin-list-card {
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 18px;
+            padding: 1.8rem;
+        }
+        .admin-form h3, .admin-list-card h3 {
+            margin-bottom: 1.2rem;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255, 255, 255, 0.45); }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .add-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            width: 100%;
+            justify-content: center;
+        }
+        .add-btn:hover { box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
+        .admin-list { display: flex; flex-direction: column; gap: 0.8rem; max-height: 400px; overflow-y: auto; }
+        .admin-list::-webkit-scrollbar { width: 6px; }
+        .admin-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 3px; }
+        .admin-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
+        .admin-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+        .admin-item:hover { background: rgba(255, 255, 255, 0.15); }
+        .admin-item-info h4 { font-size: 1rem; margin-bottom: 0.3rem; }
+        .admin-item-info p { color: rgba(255, 255, 255, 0.55); font-size: 0.85rem; line-height: 1.5; }
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .delete-btn:hover { background: rgba(239, 68, 68, 0.25); }
+        .list-empty {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .list-empty .emoji { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+
+        .toast {
+            position: fixed;
+            top: 85px;
+            right: 1.5rem;
+            padding: 0.9rem 1.5rem;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            z-index: 9999;
+            transform: translateX(calc(100% + 2rem));
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            font-weight: 500;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .toast.error { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .toast.info { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        @media (max-width: 768px) {
+            nav { padding: 0.7rem 1rem; }
+            .logo { font-size: 1.1rem; }
+            .nav-links { gap: 0.2rem; }
+            .nav-links a { padding: 0.35rem 0.5rem; font-size: 0.8rem; }
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1rem; }
+            main { padding-left: 1rem; padding-right: 1rem; padding-top: 75px; }
+            .cards { grid-template-columns: 1fr; }
+            .page-title { font-size: 1.5rem; }
+            .admin-grid { grid-template-columns: 1fr; }
+            .toast { right: 1rem; left: 1rem; transform: translateY(calc(-100% - 2rem)); }
+            .toast.show { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">WD-Code-ZDY ✨</div>
+            <div class="nav-links">
+                <a onclick="showPage('home')" class="nav-link active" data-page="home">🏠 主页</a>
+                <a onclick="showPage('download')" class="nav-link" data-page="download">⬇️ 下载</a>
+                <a onclick="showPage('portfolio')" class="nav-link" data-page="portfolio">🎨 作品集</a>
+                <a onclick="showPage('about')" class="nav-link" data-page="about">👋 关于</a>
+                <button class="admin-btn" onclick="showAdminLogin()" title="后台管理">⚙️</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div id="page-home" class="page active">
+            <div class="hero">
+                <h1>WD-Code-ZDY</h1>
+                <p>大家好！我是 WD-Code-ZDY，我喜欢研究各种系统，定制 Windows，还爱玩虚拟机！🚀</p>
+            </div>
+            <div class="cards">
+                <div class="card">
+                    <div class="card-icon">🖥️</div>
+                    <h3>体验系统</h3>
+                    <p>喜欢尝试各种操作系统，Windows、Linux、虚拟机都玩过，探索不同系统的乐趣～</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎨</div>
+                    <h3>定制Windows</h3>
+                    <p>喜欢美化和定制Windows系统，主题、图标、磨砂玻璃效果，打造属于自己的系统！</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📝</div>
+                    <h3>分享事情</h3>
+                    <p>在这里分享我的数码日常、玩机技巧和有趣的发现，记录成长的点点滴滴～</p>
+                </div>
+            </div>
+            <h2 class="section-title">📰 最新动态</h2>
+            <div id="updates-list" class="updates-list">
+                <div class="empty-state"><span class="emoji">📭</span>暂无动态，敬请期待～</div>
+            </div>
+        </div>
+
+        <div id="page-download" class="page">
+            <h1 class="page-title">⬇️ 下载中心</h1>
+            <div id="downloads-list" class="downloads-grid">
+                <div class="empty-state" style="grid-column: 1/-1;"><span class="emoji">📦</span>暂无下载资源</div>
+            </div>
+        </div>
+
+        <div id="page-portfolio" class="page">
+            <h1 class="page-title">🎨 作品集</h1>
+            <div id="portfolio-list" class="portfolio-grid">
+                <div class="empty-state" style="grid-column: 1/-1;"><span class="emoji">✨</span>暂无作品，敬请期待～</div>
+            </div>
+        </div>
+
+        <div id="page-about" class="page">
+            <h1 class="page-title">👋 关于我</h1>
+            <div class="about-content">
+                <p>大家好！我是 WD-Code-ZDY，我喜欢研究各种系统，定制 Windows，还爱玩虚拟机！🚀 平时喜欢折腾数码产品，体验不同的操作系统，美化自己的电脑桌面，也会分享一些玩机技巧和有趣的发现。欢迎和我一起交流数码相关的话题！💫</p>
+            </div>
+            <h2 class="section-title">💡 技能 & 兴趣</h2>
+            <div class="skills">
+                <span class="skill-tag">📱 数码爱好者</span>
+                <span class="skill-tag">🎨 Windows定制</span>
+                <span class="skill-tag">💻 虚拟机</span>
+                <span class="skill-tag">🖥️ 系统体验</span>
+            </div>
+            <h2 class="section-title">📬 联系方式</h2>
+            <div class="contact-list">
+                <div class="contact-item"><span class="icon">📧</span><span>邮箱：2741314847@qq.com</span></div>
+                <div class="contact-item"><span class="icon">🐧</span><span>QQ：2741314847</span></div>
+                <div class="contact-item"><span class="icon">📕</span><span>小红书：WD-Code-ZDY（停更中）</span></div>
+            </div>
+        </div>
+
+        <div id="page-admin-login" class="page">
+            <div class="login-wrap">
+                <div class="admin-login">
+                    <h2>🔐 后台管理</h2>
+                    <input type="password" id="admin-password" placeholder="请输入密码">
+                    <div class="error-msg" id="password-error">❌ 密码错误，请重新输入</div>
+                    <button onclick="adminLogin()">登录</button>
+                    <button class="back-btn" onclick="showPage('home')" style="width: 100%; margin-top: 0.8rem; justify-content: center;">← 返回前台</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-admin" class="page">
+            <button class="back-btn" onclick="showPage('home')">← 返回前台</button>
+            <h2>⚙️ 后台管理</h2>
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="showAdminTab('updates', this)">📝 动态管理</button>
+                <button class="admin-tab" onclick="showAdminTab('downloads', this)">⬇️ 下载管理</button>
+                <button class="admin-tab" onclick="showAdminTab('portfolio', this)">🎨 作品管理</button>
+            </div>
+
+            <div id="admin-updates" class="admin-section active">
+                <div class="admin-grid">
+                    <div class="admin-form">
+                        <h3>➕ 发布新动态</h3>
+                        <div class="form-group">
+                            <label>动态内容 ✨</label>
+                            <textarea id="update-content" placeholder="说点什么吧..."></textarea>
+                        </div>
+                        <button class="add-btn" onclick="addUpdate()">🚀 发布动态</button>
+                    </div>
+                    <div class="admin-list-card">
+                        <h3>📋 动态列表</h3>
+                        <div id="admin-updates-list" class="admin-list">
+                            <div class="list-empty"><span class="emoji">📭</span>还没有动态哦～</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-downloads" class="admin-section">
+                <div class="admin-grid">
+                    <div class="admin-form">
+                        <h3>➕ 添加下载项</h3>
+                        <div class="form-group">
+                            <label>名称 📦</label>
+                            <input type="text" id="download-name" placeholder="下载项名称">
+                        </div>
+                        <div class="form-group">
+                            <label>链接 🔗</label>
+                            <input type="text" id="download-url" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>描述 📝</label>
+                            <textarea id="download-desc" placeholder="简单介绍一下..."></textarea>
+                        </div>
+                        <button class="add-btn" onclick="addDownload()">⬇️ 添加下载</button>
+                    </div>
+                    <div class="admin-list-card">
+                        <h3>📋 下载列表</h3>
+                        <div id="admin-downloads-list" class="admin-list">
+                            <div class="list-empty"><span class="emoji">📦</span>还没有下载项哦～</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-portfolio" class="admin-section">
+                <div class="admin-grid">
+                    <div class="admin-form">
+                        <h3>➕ 添加新作品</h3>
+                        <div class="form-group">
+                            <label>名称 🎨</label>
+                            <input type="text" id="portfolio-name" placeholder="作品名称">
+                        </div>
+                        <div class="form-group">
+                            <label>链接 🔗</label>
+                            <input type="text" id="portfolio-url" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>封面Emoji 🖼️</label>
+                            <input type="text" id="portfolio-cover" placeholder="例如：🖥️" maxlength="4">
+                        </div>
+                        <div class="form-group">
+                            <label>描述 📝</label>
+                            <textarea id="portfolio-desc" placeholder="简单介绍一下..."></textarea>
+                        </div>
+                        <button class="add-btn" onclick="addPortfolio()">🎨 添加作品</button>
+                    </div>
+                    <div class="admin-list-card">
+                        <h3>📋 作品列表</h3>
+                        <div id="admin-portfolio-list" class="admin-list">
+                            <div class="list-empty"><span class="emoji">✨</span>还没有作品哦～</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const ADMIN_PASSWORD = 'Yimin2017';
+        const KEYS = {
+            updates: '__wd_updates',
+            downloads: '__wd_downloads',
+            portfolio: '__wd_portfolio'
+        };
+
+        function getData(key) {
+            try { return JSON.parse(localStorage.getItem(KEYS[key]) || '[]'); }
+            catch { return []; }
+        }
+        function setData(key, data) {
+            localStorage.setItem(KEYS[key], JSON.stringify(data));
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active');
+                if (l.dataset.page === name) l.classList.add('active');
+            });
+            if (name === 'home') renderUpdates();
+            if (name === 'download') renderDownloads();
+            if (name === 'portfolio') renderPortfolio();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showAdminLogin() {
+            showPage('admin-login');
+            document.getElementById('admin-password').value = '';
+            document.getElementById('password-error').classList.remove('show');
+            setTimeout(() => document.getElementById('admin-password').focus(), 100);
+        }
+
+        function adminLogin() {
+            const pwd = document.getElementById('admin-password').value;
+            const errEl = document.getElementById('password-error');
+            if (pwd === ADMIN_PASSWORD) {
+                errEl.classList.remove('show');
+                showAdminPanel();
+                showToast('登录成功 🎉');
+            } else {
+                errEl.classList.add('show');
+                document.getElementById('admin-password').value = '';
+                document.getElementById('admin-password').focus();
+            }
+        }
+
+        function showAdminPanel() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-admin').classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            renderAdminLists();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showAdminTab(tab, btn) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('admin-' + tab).classList.add('active');
+        }
+
+        function renderUpdates() {
+            const data = getData('updates');
+            const el = document.getElementById('updates-list');
+            if (data.length === 0) {
+                el.innerHTML = '<div class="empty-state"><span class="emoji">📭</span>暂无动态，敬请期待～</div>';
+                return;
+            }
+            el.innerHTML = data.map(u => `
+                <div class="update-item">
+                    <span class="update-emoji">${u.emoji || '💬'}</span>
+                    <div class="update-content">
+                        <div class="update-text">${u.content}</div>
+                        <div class="update-date">📅 ${u.date}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDownloads() {
+            const data = getData('downloads');
+            const el = document.getElementById('downloads-list');
+            if (data.length === 0) {
+                el.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><span class="emoji">📦</span>暂无下载资源</div>';
+                return;
+            }
+            el.innerHTML = data.map(d => `
+                <div class="download-card">
+                    <h3>📦 ${d.name}</h3>
+                    <p>${d.desc || '暂无描述'}</p>
+                    <a href="${d.url}" target="_blank" class="download-btn">⬇️ 立即下载</a>
+                </div>
+            `).join('');
+        }
+
+        function renderPortfolio() {
+            const data = getData('portfolio');
+            const el = document.getElementById('portfolio-list');
+            if (data.length === 0) {
+                el.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><span class="emoji">✨</span>暂无作品，敬请期待～</div>';
+                return;
+            }
+            el.innerHTML = data.map(p => `
+                <div class="portfolio-card" onclick="window.open('${p.url}', '_blank')">
+                    <div class="portfolio-cover">${p.cover || '🎨'}</div>
+                    <h3>${p.name}</h3>
+                    <p>${p.desc || '暂无描述'}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminLists() {
+            const updates = getData('updates');
+            const downloads = getData('downloads');
+            const portfolio = getData('portfolio');
+
+            document.getElementById('admin-updates-list').innerHTML = updates.length === 0
+                ? '<div class="list-empty"><span class="emoji">📭</span>还没有动态哦～</div>'
+                : updates.map((u, i) => `
+                    <div class="admin-item">
+                        <div class="admin-item-info">
+                            <h4>${u.emoji || '💬'} ${u.content}</h4>
+                            <p>📅 ${u.date}</p>
+                        </div>
+                        <button class="delete-btn" onclick="deleteItem('updates', ${i})">🗑️ 删除</button>
+                    </div>
+                `).join('');
+
+            document.getElementById('admin-downloads-list').innerHTML = downloads.length === 0
+                ? '<div class="list-empty"><span class="emoji">📦</span>还没有下载项哦～</div>'
+                : downloads.map((d, i) => `
+                    <div class="admin-item">
+                        <div class="admin-item-info">
+                            <h4>📦 ${d.name}</h4>
+                            <p>${d.desc || '暂无描述'}</p>
+                        </div>
+                        <button class="delete-btn" onclick="deleteItem('downloads', ${i})">🗑️ 删除</button>
+                    </div>
+                `).join('');
+
+            document.getElementById('admin-portfolio-list').innerHTML = portfolio.length === 0
+                ? '<div class="list-empty"><span class="emoji">✨</span>还没有作品哦～</div>'
+                : portfolio.map((p, i) => `
+                    <div class="admin-item">
+                        <div class="admin-item-info">
+                            <h4>${p.cover || '🎨'} ${p.name}</h4>
+                            <p>${p.desc || '暂无描述'}</p>
+                        </div>
+                        <button class="delete-btn" onclick="deleteItem('portfolio', ${i})">🗑️ 删除</button>
+                    </div>
+                `).join('');
+        }
+
+        function addUpdate() {
+            const content = document.getElementById('update-content').value.trim();
+            if (!content) { showToast('请输入动态内容 ❌', 'error'); return; }
+            const data = getData('updates');
+            const date = new Date().toLocaleDateString('zh-CN');
+            const emojis = ['💬', '🖥️', '🎨', '📱', '✨', '🚀', '💡', '🎉', '📝', '🔧', '⭐', '🎮'];
+            data.unshift({ content, date, emoji: emojis[Math.floor(Math.random()*emojis.length)] });
+            setData('updates', data);
+            document.getElementById('update-content').value = '';
+            renderAdminLists();
+            showToast('发布成功 ✅');
+        }
+
+        function addDownload() {
+            const name = document.getElementById('download-name').value.trim();
+            const url = document.getElementById('download-url').value.trim();
+            const desc = document.getElementById('download-desc').value.trim();
+            if (!name || !url) { showToast('请填写名称和链接 ❌', 'error'); return; }
+            const data = getData('downloads');
+            data.push({ name, url, desc });
+            setData('downloads', data);
+            document.getElementById('download-name').value = '';
+            document.getElementById('download-url').value = '';
+            document.getElementById('download-desc').value = '';
+            renderAdminLists();
+            showToast('添加成功 ✅');
+        }
+
+        function addPortfolio() {
+            const name = document.getElementById('portfolio-name').value.trim();
+            const url = document.getElementById('portfolio-url').value.trim();
+            const cover = document.getElementById('portfolio-cover').value.trim() || '🎨';
+            const desc = document.getElementById('portfolio-desc').value.trim();
+            if (!name || !url) { showToast('请填写名称和链接 ❌', 'error'); return; }
+            const data = getData('portfolio');
+            data.push({ name, url, cover, desc });
+            setData('portfolio', data);
+            document.getElementById('portfolio-name').value = '';
+            document.getElementById('portfolio-url').value = '';
+            document.getElementById('portfolio-cover').value = '';
+            document.getElementById('portfolio-desc').value = '';
+            renderAdminLists();
+            showToast('添加成功 ✅');
+        }
+
+        function deleteItem(type, index) {
+            const data = getData(type);
+            data.splice(index, 1);
+            setData(type, data);
+            renderAdminLists();
+            showToast('已删除 🗑️', 'info');
+        }
+
+        document.getElementById('admin-password').addEventListener('keypress', e => {
+            if (e.key === 'Enter') adminLogin();
+        });
+
+        renderUpdates();
+    </script>
+</body>
+</html>
